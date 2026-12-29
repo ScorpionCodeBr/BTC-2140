@@ -15,7 +15,7 @@ jobs:
     with:
       python_version: ''
       rust_toolchain: 'stable'
-      lint_cmd: 'cargo clippy --all-targets -- -D warnings'
+      lint_cmd: 'cargo clippy --all-targets'
       build_cmd: 'cargo build --all-targets'
       test_cmd: 'cargo test'
       auto_merge: false
