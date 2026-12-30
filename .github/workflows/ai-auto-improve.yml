@@ -2,7 +2,7 @@ name: AI Auto-Improve
 
 on:
   schedule:
-    - cron: '0 1 * * 1'
+    - cron: '0 1 * * 1,4'
   workflow_dispatch:
 
 permissions:
@@ -18,6 +18,6 @@ jobs:
       lint_cmd: 'cargo clippy --all-targets -- -D warnings'
       build_cmd: 'cargo build --all-targets'
       test_cmd: 'cargo test'
-      auto_merge: false
+      auto_merge: true
     secrets:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
