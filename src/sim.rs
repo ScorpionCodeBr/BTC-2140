@@ -423,4 +423,23 @@ mod tests {
     fn no_sniper_no_reorg() {
         assert_eq!(run(&Cfg { blocks: 3000.0, ..Cfg::default() }, 3).reorg, 0.0);
     }
+    #[test]
+    fn higher_fee_demand_raises_revenue_and_hashrate() {
+        let low = run(&Cfg { asert: 1.0, demand: 1.0, blocks: 3000.0, ..Cfg::default() }, 11);
+        let high = run(&Cfg { asert: 1.0, demand: 25.0, blocks: 3000.0, ..Cfg::default() }, 11);
+        assert!(high.revenue > low.revenue, "high={} low={}", high.revenue, low.revenue);
+        assert!(high.hash_mean > low.hash_mean, "high={} low={}", high.hash_mean, low.hash_mean);
+    }
+    #[test]
+    fn outputs_are_finite_and_bounded() {
+        let c = Cfg { snipe: 1.0, cartel: 1.0, q_cartel: 0.4, asert: 1.0, demand: 10.0,
+                      blocks: 2500.0, ..Cfg::default() };
+        let o = run(&c, 42);
+        assert!(o.revenue.is_finite() && o.revenue >= 0.0);
+        assert!(o.hash_mean.is_finite() && o.hash_mean >= 0.0);
+        assert!(o.attack_cost.is_finite() && o.attack_cost >= 0.0);
+        assert!((0.0..=100.0).contains(&o.attacks));
+        assert!((0.0..=100.0).contains(&o.reorg));
+        assert!((0.0..=100.0).contains(&o.empty));
+    }
 }
