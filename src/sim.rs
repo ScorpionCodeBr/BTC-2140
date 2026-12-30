@@ -104,10 +104,10 @@ fn rate(i: usize) -> f64 {
 fn weights(median: f64, sigma: f64) -> [f64; K] {
     let mut w = [0.0; K];
     let mut s = 0.0;
-    for i in 0..K {
+    for (i, x) in w.iter_mut().enumerate() {
         let z = (rate(i).ln() - median.ln()) / sigma;
-        w[i] = (-0.5 * z * z).exp();
-        s += w[i];
+        *x = (-0.5 * z * z).exp();
+        s += *x;
     }
     for x in w.iter_mut() {
         *x /= s;
