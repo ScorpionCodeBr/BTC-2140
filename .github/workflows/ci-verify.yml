@@ -1,0 +1,21 @@
+name: CI Verify
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting and Clippy
+        run: cargo clippy --all-targets
+      - name: Run Rust test suite
+        run: cargo test

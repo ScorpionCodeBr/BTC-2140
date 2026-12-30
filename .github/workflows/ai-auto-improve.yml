@@ -1,0 +1,23 @@
+name: AI Auto-Improve
+
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  improve:
+    uses: ScorpionCodeBr/ai-auto-improve-hub/.github/workflows/reusable-ai-improve.yml@main
+    with:
+      python_version: ''
+      rust_toolchain: 'stable'
+      lint_cmd: 'cargo clippy --all-targets'
+      build_cmd: 'cargo build --all-targets'
+      test_cmd: 'cargo test'
+      auto_merge: false
+    secrets:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
