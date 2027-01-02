@@ -17,9 +17,9 @@ pub fn split_fees(fees: u64, beta_bps: u64) -> (u64, u64) {
 /// Taxa base em milisat/vB: B' = B * (1 + (usado - alvo) / (alvo * delta)).
 pub fn next_base_fee(base_msat: u64, used_vb: u64, target_vb: u64, delta: u64) -> u64 {
     let diff = used_vb as i128 - target_vb as i128;
-    let step = base_msat as i128 * diff / (target_vb as i128 * delta.max(1) as i128);
+    let step = base_msat as i128 * diff / (target_vb.max(1) as i128 * delta.max(1) as i128);
     // piso de 500 msat/vB
-    (base_msat as i128 + step).max(500) as u64
+    (base_msat as i128 + step).clamp(500, u64::MAX as i128) as u64
 }
 
 #[cfg(test)]
@@ -53,5 +53,15 @@ mod tests {
         assert!(next_base_fee(10_000, 0, 1_000_000, 8) < 10_000);
         assert_eq!(next_base_fee(10_000, 1_000_000, 1_000_000, 8), 10_000);
         assert_eq!(next_base_fee(500, 0, 1_000_000, 8), 500);
+    }
+    #[test]
+    fn rules_edge_cases_and_bounds() {
+        assert_eq!(pool_payout(1_000, 500, 0), (0, 1_500));
+        assert_eq!(pool_payout(1_000, 500, 1), (0, 1_500));
+        assert_eq!(split_fees(1_000, 20_000), (1_000, 0));
+        assert_eq!(split_fees(u64::MAX, 10_000), (u64::MAX, 0));
+        assert_eq!(next_base_fee(10_000, 0, 0, 0), 10_000);
+        assert_eq!(next_base_fee(600, 0, 1_000_000, 1), 500);
+        assert_eq!(next_base_fee(u64::MAX, 2_000_000, 1_000_000, 1), u64::MAX);
     }
 }
